@@ -1,6 +1,8 @@
+%bcond_without check
+
 Name:           http-parser
 Version:        2.8.0
-Release:        2%{?dist}
+Release:        5%{?dist}
 Summary:        HTTP request/response parser for C
 
 License:        MIT
@@ -10,7 +12,9 @@ Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildRequires:  meson
 BuildRequires:  gcc
 
-Patch0001:      CVE-2018-7159.patch
+Patch01:      CVE-2018-7159.patch
+Patch02:      CVE-2018-12121.patch
+Patch03:      remove-unused-functions-from-test-runner.patch
 
 %description
 This is a parser for HTTP messages written in C. It parses both requests and
@@ -28,7 +32,11 @@ Requires:       %{name}%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
 Development headers and libraries for http-parser.
 
 %prep
-%autosetup -p3
+%setup -q
+%patch01 -p3
+%patch02 -p1
+%patch03 -p1
+
 # TODO: try to send upstream?
 cat > meson.build << EOF
 project('%{name}', 'c', version : '%{version}')
@@ -54,8 +62,10 @@ EOF
 %install
 %meson_install
 
+%if %{with check}
 %check
 %meson_test
+%endif
 
 %ldconfig_scriptlets
 
@@ -71,6 +81,16 @@ EOF
 %{_libdir}/libhttp_parser_strict.so
 
 %changelog
+* Mon Aug 12 2019 Sergio Correia <scorreia@redhat.com> - 2.8.0-5
+- Resolves: rhbz#1686488: 'make test' fails with stringop-overflow error
+
+* Thu Aug 08 2019 Sergio Correia <scorreia@redhat.com> - 2.8.0-4
+- Resolves: rhbz#1666382: CVE-2018-12121 http-parser: nodejs: Denial of
+                          Service with large HTTP headers [rhel-8]
+
+* Thu Apr 11 2019 Daniel Kopecek <dkopecek@redhat.com> - 2.8.0-3
+- spec: make the check phase conditional
+
 * Mon Dec  3 2018 Jakub Hrozek <jhrozek@redhat.com> - 2.8.0-2
 - Resolves: #rhbz1654223: CVE-2018-7159 http-parser: nodejs: HTTP parser
                           allowed for spaces inside Content-Length header
