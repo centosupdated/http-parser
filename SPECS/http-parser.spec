@@ -2,7 +2,7 @@
 
 Name:           http-parser
 Version:        2.8.0
-Release:        5%{?dist}
+Release:        5%{?dist}.2
 Summary:        HTTP request/response parser for C
 
 License:        MIT
@@ -15,6 +15,7 @@ BuildRequires:  gcc
 Patch01:      CVE-2018-7159.patch
 Patch02:      CVE-2018-12121.patch
 Patch03:      remove-unused-functions-from-test-runner.patch
+Patch04:      CVE-2019-15605-HTTP-request-smuggling.patch
 
 %description
 This is a parser for HTTP messages written in C. It parses both requests and
@@ -36,6 +37,7 @@ Development headers and libraries for http-parser.
 %patch01 -p3
 %patch02 -p1
 %patch03 -p1
+%patch04 -p1
 
 # TODO: try to send upstream?
 cat > meson.build << EOF
@@ -81,6 +83,13 @@ EOF
 %{_libdir}/libhttp_parser_strict.so
 
 %changelog
+* Wed Feb 26 2020 Sergio Correia <scorreia@redhat.com> - 2.8.0-5.2
+- Do not break ABI with CVE-2019-15605 fix
+
+* Thu Feb 20 2020 Sergio Correia <scorreia@redhat.com> - 2.8.0-5.1
+- Resolves: CVE-2019-15605 http-parser: nodejs: HTTP request
+                            smuggling using malformed Transfer-Encoding header
+
 * Mon Aug 12 2019 Sergio Correia <scorreia@redhat.com> - 2.8.0-5
 - Resolves: rhbz#1686488: 'make test' fails with stringop-overflow error
 
