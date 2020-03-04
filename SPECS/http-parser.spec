@@ -5,7 +5,7 @@
 
 Name:           http-parser
 Version:        %{somajor}.%{sominor}.%{sopoint}
-Release:        8%{?dist}
+Release:        8%{?dist}.2
 Summary:        HTTP request/response parser for C
 
 License:        MIT
@@ -19,6 +19,7 @@ Patch0003:      CVE-2018-7159-reject-interior-blanks-in-Content-Length-backport.
 Patch0004:      CVE-2018-7159-Fix-Content-Lenght-with-obsolete-line-folding-backport.patch
 Patch0005:      CVE-2018-7159-Dissallow-empty-Content-Length.patch
 Patch0006:      cve-tests-backport.patch
+Patch0007:      CVE-2019-15605-HTTP-request-smuggling.patch
 
 BuildRequires:  gcc
 BuildRequires:  cmake
@@ -106,6 +107,13 @@ make test -C %{_target_platform}
 %{_libdir}/libhttp_parser_strict.so
 
 %changelog
+* Tue Feb 25 2020 Sergio Correia <scorreia@redhat.com> - 2.7.1-8.2
+- Do not break ABI with CVE-2019-15605 fix
+
+* Fri Feb 21 2020 Sergio Correia <scorreia@redhat.com> - 2.7.1-8.1
+- Resolves: CVE-2019-15605 http-parser: nodejs: HTTP request
+                           smuggling using malformed Transfer-Encoding header
+
 * Mon Apr  1 2019 Jakub Hrozek <jhrozek@redhat.com> - 2.7.1-8
 - Backport needed test fixes
 - Related: rhbz#1666024 - CVE-2018-7159 http-parser: nodejs: HTTP parser
