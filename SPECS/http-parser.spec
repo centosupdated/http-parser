@@ -2,7 +2,7 @@
 
 Name:           http-parser
 Version:        2.8.0
-Release:        5%{?dist}.2
+Release:        9%{?dist}
 Summary:        HTTP request/response parser for C
 
 License:        MIT
@@ -33,11 +33,7 @@ Requires:       %{name}%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
 Development headers and libraries for http-parser.
 
 %prep
-%setup -q
-%patch01 -p3
-%patch02 -p1
-%patch03 -p1
-%patch04 -p1
+%autosetup -p1
 
 # TODO: try to send upstream?
 cat > meson.build << EOF
@@ -83,12 +79,19 @@ EOF
 %{_libdir}/libhttp_parser_strict.so
 
 %changelog
-* Wed Feb 26 2020 Sergio Correia <scorreia@redhat.com> - 2.8.0-5.2
+* Wed Feb 26 2020 Sergio Correia <scorreia@redhat.com> - 2.8.0-9
 - Do not break ABI with CVE-2019-15605 fix
 
-* Thu Feb 20 2020 Sergio Correia <scorreia@redhat.com> - 2.8.0-5.1
+* Wed Feb 19 2020 Sergio Correia <scorreia@redhat.com> - 2.8.0-8
+- Update gating tests due to CVE-2019-15605
+
+* Tue Feb 18 2020 Sergio Corrreia <scorreia@redhat.com> - 2.8.0-7
 - Resolves: CVE-2019-15605 http-parser: nodejs: HTTP request
-                            smuggling using malformed Transfer-Encoding header
+                           smuggling using malformed Transfer-Encoding header
+
+* Tue Oct 29 2019 Sergio Correia <scorreia@redhat.com> - 2.8.0-6
+- Provide -devel package
+  Resolves: rhbz#1748765: http-parser-devel package not available in CRB
 
 * Mon Aug 12 2019 Sergio Correia <scorreia@redhat.com> - 2.8.0-5
 - Resolves: rhbz#1686488: 'make test' fails with stringop-overflow error
