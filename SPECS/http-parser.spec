@@ -2,7 +2,7 @@
 
 Name:           http-parser
 Version:        2.8.0
-Release:        6%{?dist}
+Release:        9%{?dist}
 Summary:        HTTP request/response parser for C
 
 License:        MIT
@@ -15,6 +15,7 @@ BuildRequires:  gcc
 Patch01:      CVE-2018-7159.patch
 Patch02:      CVE-2018-12121.patch
 Patch03:      remove-unused-functions-from-test-runner.patch
+Patch04:      CVE-2019-15605-HTTP-request-smuggling.patch
 
 %description
 This is a parser for HTTP messages written in C. It parses both requests and
@@ -32,10 +33,7 @@ Requires:       %{name}%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
 Development headers and libraries for http-parser.
 
 %prep
-%setup -q
-%patch01 -p3
-%patch02 -p1
-%patch03 -p1
+%autosetup -p1
 
 # TODO: try to send upstream?
 cat > meson.build << EOF
@@ -81,6 +79,16 @@ EOF
 %{_libdir}/libhttp_parser_strict.so
 
 %changelog
+* Wed Feb 26 2020 Sergio Correia <scorreia@redhat.com> - 2.8.0-9
+- Do not break ABI with CVE-2019-15605 fix
+
+* Wed Feb 19 2020 Sergio Correia <scorreia@redhat.com> - 2.8.0-8
+- Update gating tests due to CVE-2019-15605
+
+* Tue Feb 18 2020 Sergio Corrreia <scorreia@redhat.com> - 2.8.0-7
+- Resolves: CVE-2019-15605 http-parser: nodejs: HTTP request
+                           smuggling using malformed Transfer-Encoding header
+
 * Tue Oct 29 2019 Sergio Correia <scorreia@redhat.com> - 2.8.0-6
 - Provide -devel package
   Resolves: rhbz#1748765: http-parser-devel package not available in CRB
